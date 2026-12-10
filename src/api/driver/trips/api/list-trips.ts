@@ -1,17 +1,19 @@
 import { authApi } from "@/api/method";
 import { needsTripDetail, normalizeDriverTrip } from "@/lib/driver/trips";
-import type {
-  DriverTripDetail,
-  DriverTripListItem,
-  ScheduleTrip,
-} from "@/types/driver";
+import type { ScheduleTrip } from "@/types/driver";
 
 import { runDriverRequest } from "../../errors";
-import { TRIPS_PATH, tripPath } from "./_shared";
+import {
+  mapBackendDriverTrip,
+  TRIPS_PATH,
+  tripPath,
+  type BackendDriverTripResponse,
+} from "./_shared";
 
 export function listTripsAPI(): Promise<ScheduleTrip[]> {
   return runDriverRequest(async () => {
-    const items = await authApi.get<DriverTripListItem[]>(TRIPS_PATH);
+    const rawItems = await authApi.get<BackendDriverTripResponse[]>(TRIPS_PATH);
+    const items = (rawItems ?? []).map(mapBackendDriverTrip);
 
     return Promise.all(
       items.map(async (item) => {
@@ -20,11 +22,10 @@ export function listTripsAPI(): Promise<ScheduleTrip[]> {
         }
 
         try {
-          const detail = await authApi.get<DriverTripDetail>(
+          const rawDetail = await authApi.get<BackendDriverTripResponse>(
             tripPath(item.trip.id)
           );
-
-          return normalizeDriverTrip(item, detail);
+          return normalizeDriverTrip(item, mapBackendDriverTrip(rawDetail));
         } catch {
           return normalizeDriverTrip(item);
         }

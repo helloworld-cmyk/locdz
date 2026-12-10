@@ -3,16 +3,21 @@ import { wrapRequest } from "@/api/types";
 import type { DriverTripStatusResponse } from "@/types/driver";
 
 import { runDriverRequest } from "../../errors";
-import { tripPath } from "./_shared";
+import {
+  mapBackendDriverTrip,
+  tripPath,
+  type BackendDriverTripResponse,
+} from "./_shared";
 
 export function updateAssignmentStatusAPI(
   tripId: string,
   status: "PREPARING" | "ARRIVED"
 ): Promise<DriverTripStatusResponse> {
-  return runDriverRequest(() =>
-    authApi.patch<DriverTripStatusResponse>(
+  return runDriverRequest(async () => {
+    const raw = await authApi.patch<BackendDriverTripResponse>(
       tripPath(tripId, "assignment-status"),
       wrapRequest({ status })
-    )
-  );
+    );
+    return mapBackendDriverTrip(raw);
+  });
 }

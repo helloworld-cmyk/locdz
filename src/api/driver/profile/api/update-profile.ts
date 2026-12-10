@@ -6,21 +6,25 @@ import type {
 } from "@/types/driver";
 
 import { DriverApiError, runDriverRequest } from "../../errors";
+import {
+  mapBackendDriverProfile,
+  type BackendDriverProfileResponse,
+} from "./get-profile";
 import { PROFILE_PATH } from "./_shared";
 
 export function updateProfileAPI(
   data: UpdateDriverProfileRequest
 ): Promise<DriverProfileResponse> {
   return runDriverRequest(async () => {
-    const raw = await authApi.patch<
-      DriverProfileResponse | DriverProfileResponse[]
-    >(PROFILE_PATH, wrapRequest(data));
-    const result = Array.isArray(raw) ? raw[0] : raw;
+    const raw = await authApi.patch<BackendDriverProfileResponse>(
+      PROFILE_PATH,
+      wrapRequest(data)
+    );
 
-    if (!result || typeof result !== "object") {
+    if (!raw || typeof raw !== "object") {
       throw new DriverApiError("Không cập nhật được hồ sơ.", 400);
     }
 
-    return result;
+    return mapBackendDriverProfile(raw);
   });
 }

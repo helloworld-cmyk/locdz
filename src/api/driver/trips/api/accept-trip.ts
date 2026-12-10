@@ -2,12 +2,19 @@ import { authApi } from "@/api/method";
 import type { DriverTripStatusResponse } from "@/types/driver";
 
 import { runDriverRequest } from "../../errors";
-import { tripPath } from "./_shared";
+import {
+  mapBackendDriverTrip,
+  tripPath,
+  type BackendDriverTripResponse,
+} from "./_shared";
 
 export function acceptTripAPI(
   tripId: string
 ): Promise<DriverTripStatusResponse> {
-  return runDriverRequest(() =>
-    authApi.post<DriverTripStatusResponse>(tripPath(tripId, "accept"), {})
-  );
+  return runDriverRequest(async () => {
+    const raw = await authApi.post<BackendDriverTripResponse>(
+      tripPath(tripId, "accept")
+    );
+    return mapBackendDriverTrip(raw);
+  });
 }
