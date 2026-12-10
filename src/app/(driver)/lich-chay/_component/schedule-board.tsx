@@ -199,11 +199,11 @@ export function ScheduleBoard({
               <i
                 aria-hidden="true"
                 className={`h-[5px] w-[5px] rounded-full ${
-                  active
-                    ? "bg-white"
-                    : day.trips.length
-                      ? "bg-sky-500"
-                      : "bg-transparent"
+                  day.trips.length
+                    ? active
+                      ? "bg-white"
+                      : "bg-sky-500"
+                    : "bg-transparent"
                 }`}
               />
             </button>
