@@ -11,8 +11,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "deploy": "next build && npx wrangler deploy",
-    "preview": "npx wrangler dev"
+    "preview": "npx serve out"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.2",
