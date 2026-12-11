@@ -171,8 +171,10 @@ export function normalizeTripDetail(apiData: unknown): TripDetail {
   const passengers = data.passengers ?? [];
   const departTime = formatLocalTime(trip.departureAt);
   const passengerCount = data.passengerCount ?? passengers.length;
-  const totalSeats = vehicle.passengerCapacity ?? 16;
-  const availableSeats = Math.max(0, totalSeats - passengerCount);
+  const capacity = Number(vehicle.passengerCapacity);
+  const totalSeats = Number.isFinite(capacity) && capacity > 0 ? capacity : 16;
+  const usedSeats = Math.min(Math.max(passengerCount, 0), totalSeats);
+  const availableSeats = totalSeats - usedSeats;
   const assignmentStatus = data.assignmentStatus || "ASSIGNED";
   const assignmentMeta =
     ASSIGNMENT_META[assignmentStatus] ?? ASSIGNMENT_META.ASSIGNED;

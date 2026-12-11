@@ -80,7 +80,7 @@ describe("mapTripStatus / assignmentFromStatus", () => {
     expect(mapTripStatus("SCHEDULED", "UNKNOWN")).toBe("khac");
   });
 
-  it.fails(
+  it(
     "BUG-DRV-03: chuyến TERMINATED phải hiển thị đã kết thúc, không phải 'sắp tới'",
     () => {
       expect(mapTripStatus("TERMINATED", "ACCEPTED")).not.toBe("da-nhan");

@@ -103,7 +103,10 @@ export function normalizeOperateTrip(apiData: unknown): OperateTrip {
     (sum, p) => sum + (p.paid ? p.amount : 0),
     0
   );
-  const totalFare = mappedPassengers.reduce((sum, p) => sum + p.amount, 0);
+  const totalFare = passengers.reduce(
+    (sum, p) => sum + Number(p.fareAmount || 0),
+    0
+  );
 
   const departTime = formatTime(trip.departureAt);
   const arrivalTime = formatTime(trip.expectedArrivalAt);

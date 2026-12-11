@@ -111,7 +111,7 @@ describe("normalizeOperateTrip — dữ liệu vận hành chuyến", () => {
     expect(completed.stops.map((stop) => stop.state)).toEqual(["done", "done"]);
   });
 
-  it.fails(
+  it(
     "BUG-DRV-02: 'Tiền mặt dự kiến' phải cộng theo giá vé, không phải tiền đã thu",
     () => {
       const trip = normalizeOperateTrip(makeOperateData());

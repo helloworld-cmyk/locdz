@@ -117,6 +117,8 @@ export function mapTripStatus(
       return "hoan-thanh";
     case "CANCELLED":
       return "da-huy";
+    case "TERMINATED":
+      return "da-huy";
     default:
       break;
   }
@@ -148,6 +150,10 @@ export function assignmentFromStatus(trip: Trip): string {
   }
 
   if (trip.driverTripStatus === "CANCELLED" || trip.status === "da-huy") {
+    return "REJECTED";
+  }
+
+  if (trip.driverTripStatus === "TERMINATED") {
     return "REJECTED";
   }
 

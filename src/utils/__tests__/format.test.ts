@@ -23,7 +23,7 @@ describe("maskPhone — che SĐT hành khách (PII)", () => {
     expect(maskPhone("0912.345.678")).toBe("0912 *** 678");
   });
 
-  it.fails(
+  it(
     "BUG-DRV-01: SĐT ngắn (< 7 chữ số) đang bị trả nguyên bản, rò rỉ PII",
     () => {
       // Không được trả lại chuỗi gốc chưa che với bất kỳ độ dài nào.

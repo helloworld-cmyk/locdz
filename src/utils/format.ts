@@ -27,7 +27,12 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
 
 export function maskPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
-  if (digits.length < 7) return phone;
+  if (digits.length === 0) return "***";
+  if (digits.length < 7) {
+    const head = digits.slice(0, 1);
+    const tail = digits.length > 1 ? digits.slice(-1) : "";
+    return tail ? `${head}***${tail}` : `${head}***`;
+  }
   const head = digits.slice(0, 4);
   const tail = digits.slice(-3);
   return `${head} *** ${tail}`;

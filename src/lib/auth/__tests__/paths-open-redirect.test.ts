@@ -37,7 +37,7 @@ describe("safeRedirectPath — biên open-redirect (adversarial)", () => {
     expect(safeRedirectPath("/dang-nhap/")).toBe("/dang-nhap/");
   });
 
-  it.fails(
+  it(
     "BUG-DRV-04: ký tự điều khiển nhúng (LF/TAB/CR) lọt qua, browser chuẩn hoá thành protocol-relative",
     () => {
       // `new URL("/\n/evil.com", base)` → https://evil.com/ (browser bỏ LF/TAB/CR).

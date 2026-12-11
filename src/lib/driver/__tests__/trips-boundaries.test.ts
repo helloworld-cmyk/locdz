@@ -92,7 +92,7 @@ describe("normalizeTripDetail — biên", () => {
     expect(detail.passengers[1]).toMatchObject({ picked: true, paid: false });
   });
 
-  it.fails(
+  it(
     "BUG-DRV-05: passengerCapacity âm tạo totalSeats âm và 'Ghế trống' vượt tổng ghế",
     () => {
       // passengerCount âm ⇒ availableSeats > totalSeats ("13 / 10" bất khả thi).
