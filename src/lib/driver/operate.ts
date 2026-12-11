@@ -82,6 +82,7 @@ export function normalizeOperateTrip(apiData: unknown): OperateTrip {
       status,
       paid,
       amount: collectedAmount,
+      fareAmount,
       fare: formatMoney(fareAmount),
       paymentMethod: "Tiền mặt",
       pickup: p.pickupAddress || "",

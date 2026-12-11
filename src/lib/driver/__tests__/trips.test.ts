@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { maskPhone } from "@/utils/format";
+
 import {
   needsTripDetail,
   normalizeDriverTrip,
@@ -124,6 +126,10 @@ describe("normalizeTripDetail", () => {
     });
     expect(detail.passengers[0]).toMatchObject({ picked: false, paid: true });
     expect(detail.passengers[1]).toMatchObject({ picked: true, paid: false });
+    /* BUG-DRV-08: `phone` để hiển thị phải che, `phoneRaw` giữ số thật để copy. */
+    expect(detail.passengers[0].phone).toBe(maskPhone("0912"));
+    expect(detail.passengers[0].phone).not.toBe("0912");
+    expect(detail.passengers[0].phoneRaw).toBe("0912");
     expect(detail.summary).toContainEqual({
       label: "Điểm đón",
       value: "1 điểm",

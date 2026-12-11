@@ -11,6 +11,7 @@ import {
   formatInspection,
   formatLocalTime,
   formatWhen,
+  maskPhone,
 } from "@/utils/format";
 
 export function normalizeDriverTrip(
@@ -253,7 +254,7 @@ export function normalizeTripDetail(apiData: unknown): TripDetail {
       id: p.id || "",
       initial: p.passengerName?.charAt(0) || "?",
       name: p.passengerName || "",
-      phone: p.passengerPhone || "",
+      phone: maskPhone(p.passengerPhone || ""),
       phoneRaw: p.passengerPhone || "",
       picked:
         p.passengerTripStatus === "PICKED_UP" ||

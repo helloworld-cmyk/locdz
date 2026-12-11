@@ -37,6 +37,7 @@ describe("normalizeOperateTrip — dữ liệu vận hành chuyến", () => {
       status: "cho-don",
       paid: false,
       amount: 0,
+      fareAmount: 250000,
       paymentMethod: "Tiền mặt",
     });
     expect(trip.passengers[0].fare).toContain("250.000");

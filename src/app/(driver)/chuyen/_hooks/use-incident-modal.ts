@@ -18,5 +18,5 @@ export function useIncidentModal({ onSubmit }: UseIncidentModalProps) {
     setDescription("");
   };
 
-  return { setType, setDescription, handleSubmit };
+  return { type, description, setType, setDescription, handleSubmit };
 }

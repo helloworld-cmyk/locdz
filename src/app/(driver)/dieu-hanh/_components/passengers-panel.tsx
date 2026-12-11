@@ -43,17 +43,22 @@ function PassengerCard({
   const isDroppingOff = isMutating(`dropoff-${passenger.id}`);
   const isCollecting = isMutating(`payment-${passenger.id}`);
 
+  /*
+   * Thu tiền theo giá vé của hành khách (một vé = một ghế). Bấm là gửi luôn,
+   * không hỏi lại số tiền.
+   */
   const handleCollectPayment = () => {
-    const amount = window.prompt(
-      "Số tiền thu (VND):",
-      passenger.amount > 0 ? String(passenger.amount) : ""
-    );
-    if (amount !== null) {
-      const val = parseInt(amount.replace(/\D/g, ""), 10);
-      if (!isNaN(val) && val > 0) {
-        onCollectPayment(passenger.id, val);
-      }
+    if (passenger.fareAmount > 0) {
+      onCollectPayment(passenger.id, passenger.fareAmount);
     }
+  };
+
+  /*
+   * Sao chép số điện thoại thật (chưa che) vào clipboard. Trình duyệt có thể
+   * chặn clipboard (không HTTPS / thiếu quyền) nên bỏ qua lỗi an toàn.
+   */
+  const handleCopyPhone = () => {
+    void navigator.clipboard?.writeText(passenger.phone).catch(() => {});
   };
 
   return (
@@ -117,6 +122,7 @@ function PassengerCard({
       <div className="mt-3 flex flex-wrap gap-2 border-t border-dashed border-line pt-3 max-[640px]:flex-col">
         <button
           type="button"
+          onClick={handleCopyPhone}
           className={`${ACTION} bg-sky-50 text-sky-700 hover:bg-sky-100 hover:text-sky-800`}
         >
           <Icon name="copy" className="h-[15px] w-[15px]" />

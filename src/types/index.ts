@@ -51,6 +51,7 @@ export interface Passenger {
   status: PassengerStatus;
   paid: boolean;
   amount: number;
+  fareAmount: number;
   fare: string;
   paymentMethod: string;
   pickup: string;

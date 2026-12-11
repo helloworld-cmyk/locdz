@@ -10,6 +10,14 @@ const BADGE =
   "inline-flex items-center rounded-full px-2.5 py-[5px] text-[11px] font-bold tracking-[0.02em] whitespace-nowrap";
 
 function PassengerCard({ passenger }: { passenger: TripDetailPassenger }) {
+  /*
+   * Sao chép số điện thoại thật (chưa che) vào clipboard. Trình duyệt có thể
+   * chặn clipboard (không HTTPS / thiếu quyền) nên bỏ qua lỗi an toàn.
+   */
+  const handleCopyPhone = () => {
+    void navigator.clipboard?.writeText(passenger.phoneRaw).catch(() => {});
+  };
+
   return (
     <article
       className={`rounded-[14px] border px-4 py-3.5 transition-colors ${
@@ -38,6 +46,7 @@ function PassengerCard({ passenger }: { passenger: TripDetailPassenger }) {
               <button
                 type="button"
                 aria-label={`Sao chép số điện thoại ${passenger.name}`}
+                onClick={handleCopyPhone}
                 className="relative grid h-7 w-7 flex-none place-items-center rounded-full text-slate-400 transition-colors after:absolute after:-inset-2 after:rounded-full hover:bg-sky-50 hover:text-sky-700"
               >
                 <Icon name="copy" className="h-[15px] w-[15px]" />
