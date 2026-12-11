@@ -156,4 +156,64 @@ describe("PassengersPanel — vận hành hành khách", () => {
 
     expect(writeText).toHaveBeenCalledWith("0912345678");
   });
+
+  it("Copy SĐT thành công: có phản hồi 'Đã copy' (không im lặng)", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    setup(makePassenger());
+
+    await user.click(screen.getByRole("button", { name: "Copy SĐT" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Đã copy" }),
+    ).toBeInTheDocument();
+  });
+
+  it("Copy SĐT thiếu số: cảnh báo và KHÔNG ghi chuỗi rỗng", async () => {
+    const user = userEvent.setup();
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    setup(makePassenger({ phone: "" }));
+
+    await user.click(screen.getByRole("button", { name: "Copy SĐT" }));
+
+    expect(writeText).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalled();
+  });
+
+  it("Copy SĐT lỗi clipboard: báo lỗi thay vì nuốt im lặng", async () => {
+    const user = userEvent.setup();
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const writeText = vi.fn().mockRejectedValue(new Error("blocked"));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    setup(makePassenger());
+
+    await user.click(screen.getByRole("button", { name: "Copy SĐT" }));
+
+    expect(alertSpy).toHaveBeenCalled();
+  });
+
+  it("thu tiền: giá vé NaN thì nút bị khoá và không thu", () => {
+    setup(makePassenger({ fareAmount: Number.NaN }));
+
+    expect(screen.getByRole("button", { name: "Thu tiền" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Thu tiền" })).toHaveAttribute(
+      "title",
+      "Giá vé không hợp lệ nên không thu được",
+    );
+  });
 });

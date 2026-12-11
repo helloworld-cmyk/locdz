@@ -89,4 +89,30 @@ describe("TripPassengersPanel — danh sách hành khách", () => {
 
     expect(writeText).toHaveBeenCalledWith("0912345678");
   });
+
+  it("Sao chép SĐT thiếu số: cảnh báo và không ghi clipboard", async () => {
+    const user = userEvent.setup();
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    render(
+      <TripPassengersPanel
+        passengers={[makePassenger({ phoneRaw: "" })]}
+        totalSeats={16}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Sao chép số điện thoại Nguyễn Văn A",
+      }),
+    );
+
+    expect(writeText).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalled();
+  });
 });

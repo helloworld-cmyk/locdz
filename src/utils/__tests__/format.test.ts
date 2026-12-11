@@ -62,8 +62,9 @@ describe("formatTime / formatLocalTime (TZ Asia/Ho_Chi_Minh)", () => {
     expect(formatLocalTime("abc")).toBe("--:--");
   });
 
-  it("formatLocalTime theo giờ máy (pin HCM nên trùng formatTime)", () => {
+  it("formatLocalTime dùng cùng múi giờ cố định HCM như formatTime", () => {
     expect(formatLocalTime("2026-01-15T08:00:00+07:00")).toBe("08:00");
+    expect(formatLocalTime("2026-01-15T00:30:00Z")).toBe("07:30");
   });
 });
 

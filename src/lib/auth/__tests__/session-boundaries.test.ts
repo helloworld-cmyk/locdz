@@ -91,7 +91,7 @@ describe("loginRequest — token & lỗi", () => {
     expect(getItem(STORAGE_KEYS.refreshToken)).toBeNull();
   });
 
-  it("không xoá refresh token cũ khi response thiếu refresh (hành vi hiện tại)", async () => {
+  it("response thiếu refresh → xoá refresh token cũ (không để phiên cũ sống sót)", async () => {
     setItem(STORAGE_KEYS.refreshToken, "refresh-cu");
     server.use(
       http.post(`${base}/auth/login`, () =>
@@ -102,8 +102,8 @@ describe("loginRequest — token & lỗi", () => {
     );
     meFails();
     await loginRequest({ identifier: "a@x.com", password: "x" });
-    // Store login chỉ ghi refresh khi có giá trị ⇒ token cũ còn nằm lại.
-    expect(getItem(STORAGE_KEYS.refreshToken)).toBe("refresh-cu");
+    // Backend không trả refresh mới ⇒ token cũ phải bị xoá.
+    expect(getItem(STORAGE_KEYS.refreshToken)).toBeNull();
   });
 });
 

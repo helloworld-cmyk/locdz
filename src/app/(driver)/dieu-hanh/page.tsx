@@ -39,13 +39,16 @@ function OperateTripContent({ tripId }: { tripId: string }) {
     loading,
     error,
     isMutating,
-    completeTrip,
+    requestEndTrip,
+    confirmEndTrip,
     pickUpPassenger,
     dropOffPassenger,
     collectPayment,
     submitIncident,
     incidentOpen,
     setIncidentOpen,
+    confirmEndOpen,
+    setConfirmEndOpen,
   } = useDieuHanhPage({ tripId });
 
   if (loading) return LOADING_FALLBACK;
@@ -138,7 +141,7 @@ function OperateTripContent({ tripId }: { tripId: string }) {
                 summary={trip.summary}
                 status={trip.status}
                 onReportIncident={() => setIncidentOpen(true)}
-                onEndTrip={completeTrip}
+                onEndTrip={requestEndTrip}
                 isEnding={isMutating("complete")}
               />
             </aside>
@@ -146,7 +149,15 @@ function OperateTripContent({ tripId }: { tripId: string }) {
         </div>
       </div>
 
-      <ConfirmModal />
+      <ConfirmModal
+        open={confirmEndOpen}
+        title="Kết thúc chuyến"
+        description="Bạn có chắc muốn kết thúc chuyến này? Sau khi kết thúc, chuyến sẽ chuyển sang trạng thái hoàn thành."
+        confirmLabel="Kết thúc chuyến"
+        busy={isMutating("complete")}
+        onConfirm={confirmEndTrip}
+        onCancel={() => setConfirmEndOpen(false)}
+      />
       <IncidentModal
         open={incidentOpen}
         onOpenChange={setIncidentOpen}

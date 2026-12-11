@@ -191,6 +191,7 @@ export function scheduleTripToTrip(trip: ScheduleTrip): Trip {
     tripCode: trip.tripCode,
     assignmentStatus: trip.assignmentStatus,
     driverTripStatus: trip.tripStatus,
+    lateMinutes: trip.lateMinutes,
   };
 }
 

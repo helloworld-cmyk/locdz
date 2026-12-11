@@ -14,6 +14,26 @@ import {
   maskPhone,
 } from "@/utils/format";
 
+/*
+ * Số phút trễ = giờ khởi hành thực tế - giờ dự kiến; chỉ tính khi đã khởi hành
+ * trễ thực tế (backend không trả sẵn field này cho FE tài xế).
+ */
+function computeLateMinutes(
+  departureAt?: string,
+  actualDepartureAt?: string
+): number | undefined {
+  if (!departureAt || !actualDepartureAt) return undefined;
+
+  const planned = new Date(departureAt).getTime();
+  const actual = new Date(actualDepartureAt).getTime();
+
+  if (!Number.isFinite(planned) || !Number.isFinite(actual)) return undefined;
+
+  const diff = Math.round((actual - planned) / 60_000);
+
+  return diff > 0 ? diff : undefined;
+}
+
 export function normalizeDriverTrip(
   item: DriverTripListItem,
   detail?: DriverTripDetail | null
@@ -41,6 +61,10 @@ export function normalizeDriverTrip(
     passengerCapacity: vehicle?.passengerCapacity ?? undefined,
     inspectionExpiresOn: vehicle?.inspectionExpiresOn ?? undefined,
     vehicleStatus: vehicle?.status ?? undefined,
+    lateMinutes: computeLateMinutes(
+      trip.departureAt,
+      trip.actualDepartureAt
+    ),
   };
 }
 

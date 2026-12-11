@@ -5,6 +5,7 @@ import {
   formatDistance,
   formatDuration,
   formatInspection,
+  formatLocalTime,
   formatMoney,
   formatTime,
   formatWhen,
@@ -34,9 +35,12 @@ describe("formatMoney / formatCurrency — biên số", () => {
     expect(formatMoney(Number.MAX_SAFE_INTEGER)).toContain("9.007.199.254.740.991");
   });
 
-  it("formatMoney KHÔNG chặn NaN/Infinity (hành vi hiện tại, đã ghi rủi ro)", () => {
-    expect(formatMoney(Number.NaN)).toContain("NaN");
-    expect(formatMoney(Number.POSITIVE_INFINITY)).toContain("∞");
+  it("formatMoney chặn NaN/Infinity/null/undefined → — (không in 'NaN ₫'/'∞ ₫')", () => {
+    expect(formatMoney(Number.NaN)).toBe("—");
+    expect(formatMoney(Number.POSITIVE_INFINITY)).toBe("—");
+    expect(formatMoney(Number.NEGATIVE_INFINITY)).toBe("—");
+    expect(formatMoney(null)).toBe("—");
+    expect(formatMoney(undefined)).toBe("—");
   });
 
   it("formatCurrency chặn NaN/Infinity/null/undefined → —", () => {
@@ -76,6 +80,28 @@ describe("formatTime / formatWhen — biên ngày giờ", () => {
     it("ISO UTC vừa sang ngày mới theo HCM → nhãn ngày hôm sau", () => {
       expect(formatWhen("2026-01-15T17:00:00Z")).toBe("16-01 · 00:00");
     });
+  });
+});
+
+describe("đồng bộ timezone cố định HCM cho mọi hàm định dạng ngày/giờ", () => {
+  it("formatLocalTime cùng múi giờ với formatTime cho mọi ISO", () => {
+    const samples = [
+      "2026-01-15T00:00:00+07:00",
+      "2026-01-15T00:30:00Z",
+      "2026-06-30T23:59:00+07:00",
+      "2026-12-31T17:00:00Z",
+    ];
+
+    for (const iso of samples) {
+      expect(formatLocalTime(iso)).toBe(formatTime(iso));
+    }
+  });
+
+  it("formatInspection lấy tháng/năm theo HCM chứ không theo TZ máy", () => {
+    // 2025-12-31T18:00:00Z = 2026-01-01 01:00 giờ HCM ⇒ tháng 01/2026.
+    expect(formatInspection("2025-12-31T18:00:00Z")).toBe("Đăng kiểm 01/2026");
+    // 2026-06-30T18:00:00Z = 2026-07-01 01:00 giờ HCM ⇒ tháng 07/2026.
+    expect(formatInspection("2026-06-30T18:00:00Z")).toBe("Đăng kiểm 07/2026");
   });
 });
 

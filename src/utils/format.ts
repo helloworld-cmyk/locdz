@@ -7,10 +7,29 @@ const timeFormatter = new Intl.DateTimeFormat("vi-VN", {
   hour12: false,
 });
 
+/*
+ * Cùng múi giờ cố định với `timeFormatter` để nhãn giờ/ngày không lệch khi máy
+ * chạy ở timezone khác (bug: formatLocalTime/formatInspection trước dùng TZ máy).
+ */
 const localTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
+});
+
+/* Tách phần năm/tháng/ngày theo TZ cố định (dùng so sánh "hôm nay"). */
+const datePartsFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const dayMonthFormatter = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: TIME_ZONE,
+  day: "2-digit",
+  month: "2-digit",
 });
 
 const moneyFormatter = new Intl.NumberFormat("vi-VN", {
@@ -38,7 +57,10 @@ export function maskPhone(phone: string): string {
   return `${head} *** ${tail}`;
 }
 
-export function formatMoney(amount: number): string {
+export function formatMoney(amount: number | null | undefined): string {
+  /* Chặn NaN/Infinity/null → "—" thay vì "NaN ₫"/"∞ ₫" (bug: formatMoney không chặn). */
+  if (amount == null || !Number.isFinite(amount)) return "—";
+
   return moneyFormatter.format(amount);
 }
 
@@ -74,17 +96,10 @@ export function formatWhen(iso: string | undefined): string {
 
   if (Number.isNaN(date.getTime())) return "—";
 
-  const now = new Date();
+  /* So sánh "hôm nay" theo TZ cố định HCM, không theo TZ máy. */
   const isToday =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  const dayLabel = isToday
-    ? "Hôm nay"
-    : date.toLocaleDateString("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-      });
+    datePartsFormatter.format(date) === datePartsFormatter.format(new Date());
+  const dayLabel = isToday ? "Hôm nay" : dayMonthFormatter.format(date);
 
   return `${dayLabel} · ${formatLocalTime(iso)}`;
 }
@@ -115,8 +130,12 @@ export function formatInspection(iso: string | null | undefined): string {
 
   if (Number.isNaN(date.getTime())) return "";
 
-  return `Đăng kiểm ${String(date.getMonth() + 1).padStart(
-    2,
-    "0"
-  )}/${date.getFullYear()}`;
+  /* Lấy tháng/năm theo TZ cố định thay vì TZ máy (tránh lệch nhãn đăng kiểm). */
+  const parts = datePartsFormatter.formatToParts(date);
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+
+  if (!year || !month) return "";
+
+  return `Đăng kiểm ${month}/${year}`;
 }

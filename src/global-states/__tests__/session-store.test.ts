@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   hasStoredToken,
@@ -41,13 +41,13 @@ describe("session-store (driver)", () => {
     expect(hasStoredToken()).toBe(true);
   });
 
-  it("login không có refreshToken không ghi đè refresh token cũ (hành vi hiện tại)", () => {
+  it("login không có refreshToken thì xoá refresh token cũ (không hồi sinh phiên cũ)", () => {
     setItem(STORAGE_KEYS.refreshToken, "refresh-cu");
     useSessionStore.getState().login(
       { name: "Tài xế" },
       { accessToken: "a1" },
     );
-    expect(getItem(STORAGE_KEYS.refreshToken)).toBe("refresh-cu");
+    expect(getItem(STORAGE_KEYS.refreshToken)).toBeNull();
   });
 
   it("setUser ghi hồ sơ mới xuống storage", () => {
@@ -70,5 +70,68 @@ describe("session-store (driver)", () => {
       expect(getItem(key)).toBeNull();
     }
     expect(hasStoredToken()).toBe(false);
+  });
+});
+
+describe("session-store — theo dõi hạn access token (expiresIn)", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    resetStore();
+  });
+
+  it("login lưu mốc hết hạn; hasStoredToken vẫn true khi còn hạn", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-15T00:00:00Z"));
+    useSessionStore.getState().login(
+      { name: "Tài xế" },
+      { accessToken: "a1", refreshToken: "r1", expiresIn: 3600 },
+    );
+
+    vi.setSystemTime(new Date("2026-01-15T00:30:00Z"));
+    expect(hasStoredToken()).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("access token hết hạn & không còn refresh token → phiên chết", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-15T00:00:00Z"));
+    useSessionStore.getState().login(
+      { name: "Tài xế" },
+      { accessToken: "a1", expiresIn: 60 },
+    );
+
+    vi.setSystemTime(new Date("2026-01-15T00:02:00Z"));
+    expect(hasStoredToken()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("access token hết hạn nhưng còn refresh token → vẫn khôi phục được", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-15T00:00:00Z"));
+    useSessionStore.getState().login(
+      { name: "Tài xế" },
+      { accessToken: "a1", refreshToken: "r1", expiresIn: 60 },
+    );
+
+    vi.setSystemTime(new Date("2026-01-15T00:02:00Z"));
+    expect(hasStoredToken()).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("không có expiresIn → không lưu mốc hết hạn", () => {
+    useSessionStore.getState().login({ name: "Tài xế" }, { accessToken: "a1" });
+
+    expect(getItem(STORAGE_KEYS.accessTokenExpiresAt)).toBeNull();
+    expect(hasStoredToken()).toBe(true);
+  });
+
+  it("clearSession xoá cả mốc hết hạn", () => {
+    useSessionStore.getState().login(
+      { name: "Tài xế" },
+      { accessToken: "a1", expiresIn: 3600 },
+    );
+    useSessionStore.getState().clearSession();
+
+    expect(getItem(STORAGE_KEYS.accessTokenExpiresAt)).toBeNull();
   });
 });

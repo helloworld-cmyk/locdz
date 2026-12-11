@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { Icon } from "@/components/ui/icon";
 
 import type { TripDetailPassenger } from "@/types";
@@ -10,12 +14,38 @@ const BADGE =
   "inline-flex items-center rounded-full px-2.5 py-[5px] text-[11px] font-bold tracking-[0.02em] whitespace-nowrap";
 
 function PassengerCard({ passenger }: { passenger: TripDetailPassenger }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   /*
-   * Sao chép số điện thoại thật (chưa che) vào clipboard. Trình duyệt có thể
-   * chặn clipboard (không HTTPS / thiếu quyền) nên bỏ qua lỗi an toàn.
+   * Sao chép số điện thoại thật (chưa che). Trình duyệt có thể chặn clipboard
+   * (không HTTPS / thiếu quyền) → báo lỗi, không nuốt im lặng. Thiếu SĐT thì
+   * không copy chuỗi rỗng.
    */
-  const handleCopyPhone = () => {
-    void navigator.clipboard?.writeText(passenger.phoneRaw).catch(() => {});
+  const handleCopyPhone = async () => {
+    const phone = passenger.phoneRaw.trim();
+
+    if (!phone) {
+      alert("Hành khách chưa có số điện thoại để sao chép.");
+      return;
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard không khả dụng");
+      }
+
+      await navigator.clipboard.writeText(phone);
+      setCopied(true);
+    } catch {
+      alert("Không sao chép được số điện thoại. Vui lòng thử lại.");
+    }
   };
 
   return (
@@ -45,11 +75,18 @@ function PassengerCard({ passenger }: { passenger: TripDetailPassenger }) {
               </span>
               <button
                 type="button"
-                aria-label={`Sao chép số điện thoại ${passenger.name}`}
-                onClick={handleCopyPhone}
+                aria-label={
+                  copied
+                    ? `Đã sao chép số điện thoại ${passenger.name}`
+                    : `Sao chép số điện thoại ${passenger.name}`
+                }
+                onClick={() => void handleCopyPhone()}
                 className="relative grid h-7 w-7 flex-none place-items-center rounded-full text-slate-400 transition-colors after:absolute after:-inset-2 after:rounded-full hover:bg-sky-50 hover:text-sky-700"
               >
-                <Icon name="copy" className="h-[15px] w-[15px]" />
+                <Icon
+                  name={copied ? "check" : "copy"}
+                  className="h-[15px] w-[15px]"
+                />
               </button>
             </span>
           </div>

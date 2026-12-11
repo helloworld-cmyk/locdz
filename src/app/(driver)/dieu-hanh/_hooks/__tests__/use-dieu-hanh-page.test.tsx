@@ -134,3 +134,48 @@ describe("useDieuHanhPage — thao tác vận hành báo lỗi", () => {
     );
   });
 });
+
+describe("useDieuHanhPage — xác nhận kết thúc chuyến", () => {
+  it("requestEndTrip mở hộp thoại, KHÔNG gọi API kết thúc ngay", async () => {
+    let patchCalls = 0;
+    server.use(
+      http.patch(`${base}/me/driver-trips/:id/status`, () => {
+        patchCalls += 1;
+        return HttpResponse.json(
+          envelope(makeBackendTrip({ tripStatus: "COMPLETED" }))
+        );
+      })
+    );
+
+    const { result } = renderHook(() => useDieuHanhPage({ tripId: TRIP_ID }));
+    await waitFor(() => expect(result.current.trip).not.toBeNull());
+
+    act(() => result.current.requestEndTrip());
+
+    expect(result.current.confirmEndOpen).toBe(true);
+    expect(patchCalls).toBe(0);
+  });
+
+  it("confirmEndTrip gọi API kết thúc và đóng hộp thoại", async () => {
+    let patchCalls = 0;
+    server.use(
+      http.patch(`${base}/me/driver-trips/:id/status`, () => {
+        patchCalls += 1;
+        return HttpResponse.json(
+          envelope(makeBackendTrip({ tripStatus: "COMPLETED" }))
+        );
+      })
+    );
+
+    const { result } = renderHook(() => useDieuHanhPage({ tripId: TRIP_ID }));
+    await waitFor(() => expect(result.current.trip).not.toBeNull());
+
+    act(() => result.current.requestEndTrip());
+    await act(async () => {
+      await result.current.confirmEndTrip();
+    });
+
+    expect(patchCalls).toBe(1);
+    expect(result.current.confirmEndOpen).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   accessToken: "vvv_driver_access_token",
   refreshToken: "vvv_driver_refresh_token",
+  accessTokenExpiresAt: "vvv_driver_access_token_expires_at",
   user: "vvv_driver_user",
 } as const;
 

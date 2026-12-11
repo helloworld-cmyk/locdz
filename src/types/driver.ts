@@ -77,6 +77,8 @@ export interface ScheduleTrip {
   passengerCapacity?: number;
   inspectionExpiresOn?: string;
   vehicleStatus?: string;
+  /** Số phút trễ so với giờ khởi hành dự kiến (chỉ khi đã trễ thực tế). */
+  lateMinutes?: number;
 }
 
 export interface DriverTripStatusResponse {

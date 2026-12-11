@@ -1,3 +1,4 @@
+import { setStoredTokenExpiry } from "@/global-states/session-store";
 import { STORAGE_KEYS, getItem, setItem } from "@/utils/storage";
 
 import { NoAuthClient } from "../../client/no-auth-client";
@@ -36,6 +37,7 @@ async function refreshAccessTokenOnce(): Promise<string> {
     const tokens = await requestNewTokensAPI(refreshToken);
     setItem(STORAGE_KEYS.accessToken, tokens.accessToken);
     setItem(STORAGE_KEYS.refreshToken, tokens.refreshToken);
+    setStoredTokenExpiry(tokens.expiresIn);
     return tokens.accessToken;
   } catch (error) {
     if (error instanceof ApiError) throw error;

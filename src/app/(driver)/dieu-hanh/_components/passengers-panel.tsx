@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { Icon } from "@/components/ui/icon";
 import type { Passenger, PassengerStatus } from "@/types";
 
@@ -42,23 +46,51 @@ function PassengerCard({
   const isPickingUp = isMutating(`pickup-${passenger.id}`);
   const isDroppingOff = isMutating(`dropoff-${passenger.id}`);
   const isCollecting = isMutating(`payment-${passenger.id}`);
+  const [copied, setCopied] = useState(false);
+  const canCollect =
+    Number.isFinite(passenger.fareAmount) && passenger.fareAmount > 0;
+
+  useEffect(() => {
+    if (!copied) return;
+
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   /*
    * Thu tiền theo giá vé của hành khách (một vé = một ghế). Bấm là gửi luôn,
-   * không hỏi lại số tiền.
+   * không hỏi lại số tiền. Giá vé không hợp lệ (0/âm/NaN) → khoá nút để tài xế
+   * biết không thu được, thay vì bấm mà không có phản hồi.
    */
   const handleCollectPayment = () => {
-    if (passenger.fareAmount > 0) {
-      onCollectPayment(passenger.id, passenger.fareAmount);
-    }
+    if (!canCollect) return;
+
+    onCollectPayment(passenger.id, passenger.fareAmount);
   };
 
   /*
-   * Sao chép số điện thoại thật (chưa che) vào clipboard. Trình duyệt có thể
-   * chặn clipboard (không HTTPS / thiếu quyền) nên bỏ qua lỗi an toàn.
+   * Sao chép số điện thoại thật (chưa che). Trình duyệt có thể chặn clipboard
+   * (không HTTPS / thiếu quyền) → báo lỗi, không nuốt im lặng. Thiếu SĐT thì
+   * không copy chuỗi rỗng.
    */
-  const handleCopyPhone = () => {
-    void navigator.clipboard?.writeText(passenger.phone).catch(() => {});
+  const handleCopyPhone = async () => {
+    const phone = passenger.phone.trim();
+
+    if (!phone) {
+      alert("Hành khách chưa có số điện thoại để sao chép.");
+      return;
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard không khả dụng");
+      }
+
+      await navigator.clipboard.writeText(phone);
+      setCopied(true);
+    } catch {
+      alert("Không sao chép được số điện thoại. Vui lòng thử lại.");
+    }
   };
 
   return (
@@ -122,18 +154,19 @@ function PassengerCard({
       <div className="mt-3 flex flex-wrap gap-2 border-t border-dashed border-line pt-3 max-[640px]:flex-col">
         <button
           type="button"
-          onClick={handleCopyPhone}
+          onClick={() => void handleCopyPhone()}
           className={`${ACTION} bg-sky-50 text-sky-700 hover:bg-sky-100 hover:text-sky-800`}
         >
           <Icon name="copy" className="h-[15px] w-[15px]" />
-          <span>Copy SĐT</span>
+          <span>{copied ? "Đã copy" : "Copy SĐT"}</span>
         </button>
 
         {!passenger.paid ? (
           <button
             type="button"
             onClick={handleCollectPayment}
-            disabled={isCollecting}
+            disabled={isCollecting || !canCollect}
+            title={canCollect ? undefined : "Giá vé không hợp lệ nên không thu được"}
             className={`${ACTION} bg-[#fff1e7] text-[#9a3412] hover:bg-orange-100 hover:text-orange-600 disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             <Icon name="wallet" className="h-[15px] w-[15px]" />

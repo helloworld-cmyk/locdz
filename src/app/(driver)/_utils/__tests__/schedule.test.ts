@@ -139,6 +139,15 @@ describe("scheduleTripToTrip / tripsForDate / pickFocusDate / buildWeekDays", ()
     });
   });
 
+  it("giữ lateMinutes khi chuyển ScheduleTrip sang Trip", () => {
+    expect(
+      scheduleTripToTrip(makeScheduleTrip({ lateMinutes: 12 })).lateMinutes,
+    ).toBe(12);
+    expect(
+      scheduleTripToTrip(makeScheduleTrip()).lateMinutes,
+    ).toBeUndefined();
+  });
+
   it("tripsForDate lọc đúng ngày và sắp xếp theo giờ", () => {
     const trips = [
       makeScheduleTrip({ id: "b", departureAt: "2026-01-15T10:00:00+07:00" }),

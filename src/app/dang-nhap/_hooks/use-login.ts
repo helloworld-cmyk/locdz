@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { AuthApiError, loginRequest } from "@/lib/auth/session";
 import { safeRedirectPath } from "@/lib/auth/paths";
@@ -33,6 +33,11 @@ export function useLogin() {
   const [status, setStatus] = useState<LoginStatus | null>(null);
   const [fieldErrors, setFieldErrors] =
     useState<LoginFieldErrors>(EMPTY_ERRORS);
+  /*
+   * Chặn double-submit ngay ở tầng hook (không chỉ dựa vào nút disabled của
+   * component) — ref cập nhật đồng bộ nên hai lần submit nhanh không lọt qua.
+   */
+  const submittingRef = useRef(false);
 
   const markField = useCallback(
     (field: keyof LoginFieldErrors, value: string) => {
@@ -47,6 +52,7 @@ export function useLogin() {
   const handleSubmit = useCallback(
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
+      if (submittingRef.current) return;
       setStatus(null);
 
       const identifierOk = identifier.trim().length > 0;
@@ -65,6 +71,7 @@ export function useLogin() {
         return;
       }
 
+      submittingRef.current = true;
       setLoading(true);
       setStatus({ message: "Đang xác thực tài khoản...", kind: "info" });
 
@@ -96,6 +103,7 @@ export function useLogin() {
           kind: "error",
         });
       } finally {
+        submittingRef.current = false;
         setLoading(false);
       }
     },

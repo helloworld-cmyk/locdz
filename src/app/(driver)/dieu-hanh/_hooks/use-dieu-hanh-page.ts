@@ -20,6 +20,7 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
   } = useOperateTrip({ tripId });
 
   const [incidentOpen, setIncidentOpen] = useState(false);
+  const [confirmEndOpen, setConfirmEndOpen] = useState(false);
 
   useEffect(() => {
     if (trip?.tripStatus === "COMPLETED") {
@@ -42,6 +43,15 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
       notifyError(err, "Không kết thúc được chuyến.");
     }
   }, [completeTripRequest, notifyError]);
+
+  /* Mở hộp thoại xác nhận trước khi kết thúc chuyến (không kết thúc ngay). */
+  const requestEndTrip = useCallback(() => setConfirmEndOpen(true), []);
+
+  /* Xác nhận trong modal: đóng modal rồi gọi API kết thúc chuyến. */
+  const confirmEndTrip = useCallback(async () => {
+    setConfirmEndOpen(false);
+    await completeTrip();
+  }, [completeTrip]);
 
   const pickUpPassenger = useCallback(
     async (ticketId: string) => {
@@ -98,11 +108,15 @@ export function useDieuHanhPage({ tripId }: { tripId: string }) {
     error,
     isMutating,
     completeTrip,
+    requestEndTrip,
+    confirmEndTrip,
     pickUpPassenger,
     dropOffPassenger,
     collectPayment,
     submitIncident,
     incidentOpen,
     setIncidentOpen,
+    confirmEndOpen,
+    setConfirmEndOpen,
   };
 }

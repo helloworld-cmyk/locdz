@@ -31,6 +31,31 @@ describe("normalizeDriverTrip", () => {
     expect(schedule.routeName).toBe("");
   });
 
+  it("tính lateMinutes từ giờ khởi hành thực tế (trước đây luôn thiếu)", () => {
+    const late = normalizeDriverTrip({
+      trip: {
+        id: "t1",
+        departureAt: "2026-01-15T08:00:00+07:00",
+        actualDepartureAt: "2026-01-15T08:12:00+07:00",
+      },
+    });
+    expect(late.lateMinutes).toBe(12);
+
+    const onTime = normalizeDriverTrip({
+      trip: {
+        id: "t2",
+        departureAt: "2026-01-15T08:00:00+07:00",
+        actualDepartureAt: "2026-01-15T07:58:00+07:00",
+      },
+    });
+    expect(onTime.lateMinutes).toBeUndefined();
+
+    const notDeparted = normalizeDriverTrip({
+      trip: { id: "t3", departureAt: "2026-01-15T08:00:00+07:00" },
+    });
+    expect(notDeparted.lateMinutes).toBeUndefined();
+  });
+
   it("detail ghi đè item và lấy được passengerCount từ danh sách hành khách", () => {
     const schedule = normalizeDriverTrip(
       { trip: { id: "trip-1" } },
