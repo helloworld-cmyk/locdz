@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { DriverIncidentType } from "@/types/driver";
+
+import { useIncidentModal } from "../_hooks/use-incident-modal";
 
 const LABEL =
   "mb-1.5 ml-0.5 block text-[11px] font-bold uppercase tracking-[0.09em] text-slate-500";
@@ -29,16 +30,9 @@ export function IncidentModal({
   onSubmit,
   isSubmitting,
 }: IncidentModalProps) {
-  const [type, setType] = useState("");
-  const [description, setDescription] = useState("");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!type || description.trim().length < 3) return;
-    onSubmit(type, description.trim());
-    setType("");
-    setDescription("");
-  };
+  const { setType, setDescription, handleSubmit } = useIncidentModal({
+    onSubmit,
+  });
 
   if (!open) {
     return (

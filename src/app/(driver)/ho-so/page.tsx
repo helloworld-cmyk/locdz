@@ -72,6 +72,10 @@ export default function DriverProfilePage() {
                   Thử lại
                 </button>
               </div>
+
+              <div className="mt-5 flex flex-col items-center border-t border-dashed border-line pt-6">
+                <LogoutButton />
+              </div>
             </div>
           </div>
         </div>

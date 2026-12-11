@@ -1,11 +1,13 @@
-import { getMeAPI } from "@/api/auth/api/get-me";
+import { getDriverAccessDenial, getMeAPI } from "@/api/auth/api/get-me";
 import { loginAPI } from "@/api/auth/api/login";
 import { logoutAPI } from "@/api/auth/api/logout";
+import { getQueryClient } from "@/api/query-client";
 import { ApiError } from "@/api/types";
-import { useSessionStore } from "@/global-states/session-store";
-import { userFromAccessToken } from "@/lib/auth/token";
-import { STORAGE_KEYS, getItem, removeItem, setItem } from "@/utils/storage";
-import type { AuthUser, LoginInput } from "@/types/auth";
+import {
+  useSessionStore,
+  type SessionUser,
+} from "@/global-states/session-store";
+import type { LoginInput } from "@/types/auth";
 
 export class AuthApiError extends Error {
   readonly status: number;
@@ -30,12 +32,27 @@ function toAuthApiError(error: unknown): AuthApiError {
   );
 }
 
-function clearTokens(): void {
-  removeItem(STORAGE_KEYS.accessToken);
-  removeItem(STORAGE_KEYS.refreshToken);
+/** Tên hiển thị tạm thời từ email/SĐT trước khi /me trả về họ tên thật. */
+function displayNameFromIdentifier(identifier: string): string {
+  const localPart = identifier.includes("@")
+    ? identifier.slice(0, identifier.indexOf("@"))
+    : identifier;
+
+  return (
+    localPart
+      .replace(/[._-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/(^|\s)\S/g, (char) => char.toUpperCase()) || "Tài xế"
+  );
 }
 
-export async function loginRequest(input: LoginInput): Promise<AuthUser> {
+/**
+ * Đăng nhập tài xế: lấy token, lưu phiên tạm rồi kiểm tra quyền qua /me.
+ * - Không phải DRIVER / tài khoản bị khóa -> hủy phiên và báo lỗi ngay tại form.
+ * - /me lỗi mạng -> giữ phiên tạm, để RequireSession kiểm tra lại.
+ */
+export async function loginRequest(input: LoginInput): Promise<SessionUser> {
   try {
     const tokens = await loginAPI({
       identifier: input.identifier,
@@ -49,37 +66,50 @@ export async function loginRequest(input: LoginInput): Promise<AuthUser> {
       );
     }
 
-    setItem(STORAGE_KEYS.accessToken, tokens.accessToken);
-
-    if (tokens.refreshToken) {
-      setItem(STORAGE_KEYS.refreshToken, tokens.refreshToken);
-    }
-
-    const profile = await getMeAPI().catch(() => null);
-    const currentToken = getItem(STORAGE_KEYS.accessToken);
-
-    if (!currentToken) {
-      throw new AuthApiError(
-        "Phiên đăng nhập không hợp lệ. Vui lòng thử lại.",
-        401
-      );
-    }
-
-    const user = userFromAccessToken(
-      currentToken,
-      input.identifier,
-      profile ?? undefined
+    const store = useSessionStore.getState();
+    store.login(
+      { name: displayNameFromIdentifier(input.identifier) },
+      {
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresIn: tokens.expiresIn,
+      }
     );
 
+    try {
+      const me = await getQueryClient().fetchQuery({
+        queryKey: ["me"],
+        queryFn: getMeAPI,
+        staleTime: 30_000,
+        retry: false,
+      });
+
+      const denial = getDriverAccessDenial(me);
+      if (denial) {
+        store.clearSession();
+        // Xoá cache /me để lần đăng nhập sau không dùng lại hồ sơ không hợp lệ.
+        getQueryClient().clear();
+        throw new AuthApiError(denial.message, 403);
+      }
+
+      store.setUser({
+        id: me.id,
+        name: me.fullName,
+        email: me.email,
+        phone: me.phone,
+      });
+    } catch (accessError) {
+      if (accessError instanceof AuthApiError) throw accessError;
+      /* /me lỗi (network/backend): giữ phiên tạm, RequireSession sẽ kiểm lại. */
+    }
+
+    const user = useSessionStore.getState().user;
     if (!user) {
       throw new AuthApiError(
         "Phiên đăng nhập không hợp lệ. Vui lòng thử lại.",
         502
       );
     }
-
-    useSessionStore.getState().setUser(user);
-    useSessionStore.getState().markReady();
 
     return user;
   } catch (error) {
@@ -88,37 +118,10 @@ export async function loginRequest(input: LoginInput): Promise<AuthUser> {
   }
 }
 
+/** Đăng xuất: thu hồi token ở backend, xóa cache /me và phiên local. */
 export async function logoutRequest(): Promise<void> {
   await logoutAPI().catch(() => undefined);
 
-  clearTokens();
+  getQueryClient().removeQueries({ queryKey: ["me"] });
   useSessionStore.getState().clearSession();
-}
-
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const token = getItem(STORAGE_KEYS.accessToken);
-
-  if (!token) return null;
-
-  try {
-    const profile = await getMeAPI();
-    const currentToken = getItem(STORAGE_KEYS.accessToken) ?? token;
-    const user = userFromAccessToken(
-      currentToken,
-      profile.email ?? profile.phone,
-      profile
-    );
-
-    if (!user) {
-      clearTokens();
-      useSessionStore.getState().clearSession();
-      return null;
-    }
-
-    return user;
-  } catch {
-    clearTokens();
-    useSessionStore.getState().clearSession();
-    return null;
-  }
 }

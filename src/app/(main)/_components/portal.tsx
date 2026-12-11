@@ -1,20 +1,15 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useSyncExternalStore } from "react";
+
+import { useMounted } from "@/hooks/use-mounted";
 
 interface PortalProps {
   children: React.ReactNode;
 }
 
-const subscribe = () => () => {};
-
 export default function Portal({ children }: PortalProps) {
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  );
+  const mounted = useMounted();
 
   if (!mounted) return null;
 

@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
       validationLevel: "manual-warning",
     },
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {

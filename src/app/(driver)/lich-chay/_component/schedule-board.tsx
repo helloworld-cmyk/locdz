@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
+import { DatePicker } from "@/components/ui/date-picker";
 import { Icon } from "@/components/ui/icon";
 import type { Trip } from "@/types";
 
@@ -60,7 +61,6 @@ export function ScheduleBoard({
   }: ScheduleBoardProps) {
 
   const [rejectingTrip, setRejectingTrip] = useState<Trip | null>(null);
-  const dateInputRef = useRef<HTMLInputElement>(null);
   const actionInFlight = pendingTripId !== null;
 
   function openRejectModal(trip: Trip) {
@@ -79,21 +79,6 @@ export function ScheduleBoard({
     if (!rejectingTrip) return false;
 
     return rejectTrip(rejectingTrip, reason);
-  }
-
-  function openDatePicker() {
-    const input = dateInputRef.current as
-      | (HTMLInputElement & { showPicker?: () => void })
-      | null;
-
-    if (!input) return;
-
-    try {
-      if (input.showPicker) input.showPicker();
-      else input.click();
-    } catch {
-      input.click();
-    }
   }
 
   return (
@@ -129,25 +114,11 @@ export function ScheduleBoard({
           </span>
         </p>
 
-        <button
-          type="button"
-          onClick={openDatePicker}
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-[13px] font-heading text-[13px] font-extrabold tabular-nums tracking-[-0.01em] text-ink transition-colors hover:border-sky-300 hover:bg-sky-50"
-          aria-label={`Chọn ngày xem lịch chạy, đang chọn ${selectedDay.dateLabel}`}
-        >
-          <Icon name="calendar" className="h-4 w-4 text-sky-700" />
-          <strong>{selectedDay.dateLabel}</strong>
-          <Icon name="chevron-down" className="h-3.5 w-3.5 text-slate-400" />
-        </button>
-
-        <input
-          ref={dateInputRef}
-          type="date"
+        <DatePicker
           value={selectedDate}
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(event) => goToDate(event.target.value)}
-          className="pointer-events-none absolute h-0 w-0 opacity-0"
+          onChange={goToDate}
+          clearable={false}
+          ariaLabel={`Chọn ngày xem lịch chạy, đang chọn ${selectedDay.dateLabel}`}
         />
 
         <button

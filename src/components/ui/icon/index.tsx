@@ -2,7 +2,6 @@ import type { ComponentType, SVGProps } from "react";
 
 import { AlertIcon } from "./alert";
 import { ArrowRightIcon } from "./arrow-right";
-import { ArrowUpRightIcon } from "./arrow-up-right";
 import { CalendarIcon } from "./calendar";
 import { CarIcon } from "./car";
 import { CheckCircleIcon } from "./check-circle";
@@ -25,7 +24,6 @@ import { WalletIcon } from "./wallet";
 export {
   AlertIcon,
   ArrowRightIcon,
-  ArrowUpRightIcon,
   CalendarIcon,
   CarIcon,
   CheckCircleIcon,
@@ -50,7 +48,6 @@ export type IconName =
   | "calendar"
   | "user"
   | "arrow-right"
-  | "arrow-up-right"
   | "check"
   | "check-circle"
   | "chevron-down"
@@ -76,7 +73,6 @@ const iconMap: Record<
   calendar: CalendarIcon,
   user: UserIcon,
   "arrow-right": ArrowRightIcon,
-  "arrow-up-right": ArrowUpRightIcon,
   check: CheckIcon,
   "check-circle": CheckCircleIcon,
   "chevron-down": ChevronDownIcon,

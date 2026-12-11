@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useRouter } from "next/navigation";
 
 import type { OperateTrip } from "@/types";
 import {
@@ -44,6 +45,7 @@ interface UseOperateTripProps {
 }
 
 export function useOperateTrip({ tripId }: UseOperateTripProps) {
+  const router = useRouter();
   const [trip, setTrip] = useState<OperateTrip | null>(null);
   const [loading, setLoading] = useState(Boolean(tripId));
   const [error, setError] = useState<string | null>(
@@ -126,8 +128,8 @@ export function useOperateTrip({ tripId }: UseOperateTripProps) {
     await runAction("complete", async () => {
       await updateTripStatusAPI(tripId, "COMPLETED");
     });
-    await loadTrip();
-  }, [tripId, runAction, loadTrip]);
+    router.replace("/lich-chay");
+  }, [tripId, runAction, router]);
 
   const pickUpPassenger = useCallback(
     async (ticketId: string) => {

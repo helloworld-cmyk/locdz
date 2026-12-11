@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { ConfirmModal } from "./_components/confirm-modal";
@@ -8,7 +8,7 @@ import { IncidentModal } from "./_components/incident-modal";
 import { PassengersPanel } from "./_components/passengers-panel";
 import { RoutePanel } from "./_components/route-panel";
 import { TripSidebar } from "./_components/trip-sidebar";
-import { useOperateTrip } from "./_hooks/use-operate-trip";
+import { useDieuHanhPage } from "./_hooks/use-dieu-hanh-page";
 
 const LOADING_FALLBACK = (
   <main id="main" className="p-6">
@@ -44,9 +44,9 @@ function OperateTripContent({ tripId }: { tripId: string }) {
     dropOffPassenger,
     collectPayment,
     submitIncident,
-  } = useOperateTrip({ tripId });
-
-  const [incidentOpen, setIncidentOpen] = useState(false);
+    incidentOpen,
+    setIncidentOpen,
+  } = useDieuHanhPage({ tripId });
 
   if (loading) return LOADING_FALLBACK;
   if (!trip) {

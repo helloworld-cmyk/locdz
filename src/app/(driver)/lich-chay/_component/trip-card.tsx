@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import type { Trip, TripStatus } from "@/types";
 
+import { assignmentFromStatus } from "../../_utils/schedule";
+
 const STATUS: Record<
   TripStatus,
   { label: string; className: string }
@@ -54,35 +56,6 @@ interface TripCardProps {
     trip: Trip,
     status: "IN_PROGRESS" | "COMPLETED"
   ) => void;
-}
-
-function assignmentFromStatus(trip: Trip): string {
-  if (trip.driverTripStatus === "IN_PROGRESS" || trip.status === "dang-chay") {
-    return "IN_PROGRESS";
-  }
-
-  if (trip.driverTripStatus === "COMPLETED" || trip.status === "hoan-thanh") {
-    return "COMPLETED";
-  }
-
-  if (trip.driverTripStatus === "CANCELLED" || trip.status === "da-huy") {
-    return "REJECTED";
-  }
-
-  if (trip.assignmentStatus) return trip.assignmentStatus;
-
-  switch (trip.status) {
-    case "chua-nhan":
-      return "ASSIGNED";
-    case "da-nhan":
-      return "ACCEPTED";
-    case "chuan-bi":
-      return "PREPARING";
-    case "co-mat":
-      return "ARRIVED";
-    default:
-      return "";
-  }
 }
 
 export function TripCard({

@@ -1,5 +1,4 @@
 export const LOGIN_PATH = "/dang-nhap";
-export const FORBIDDEN_PATH = "/khong-co-quyen";
 
 export function safeRedirectPath(
   value: string | null | undefined,

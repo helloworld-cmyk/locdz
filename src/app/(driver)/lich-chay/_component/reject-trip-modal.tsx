@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { Icon } from "@/components/ui/icon";
 import type { Trip } from "@/types";
+
+import { useRejectTripModal } from "../_hooks/use-reject-trip-modal";
 
 interface RejectTripModalProps {
   trip: Trip;
@@ -20,35 +20,8 @@ export function RejectTripModal({
   onClose,
   onConfirm,
 }: RejectTripModalProps) {
-  const [reason, setReason] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !submitting) onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, submitting]);
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const trimmedReason = reason.trim();
-
-    if (trimmedReason.length < 3) {
-      setValidationError("Vui lòng nhập lý do từ chối (ít nhất 3 ký tự).");
-      return;
-    }
-
-    setValidationError(null);
-
-    const success = await onConfirm(trimmedReason);
-
-    if (success) onClose();
-  }
+  const { reason, validationError, handleReasonChange, handleSubmit } =
+    useRejectTripModal({ submitting, onClose, onConfirm });
 
   const message = validationError ?? error;
 
@@ -101,10 +74,7 @@ export function RejectTripModal({
               value={reason}
               maxLength={500}
               disabled={submitting}
-              onChange={(event) => {
-                setReason(event.target.value);
-                if (validationError) setValidationError(null);
-              }}
+              onChange={(event) => handleReasonChange(event.target.value)}
               rows={4}
               placeholder="Ví dụ: Xe đang bảo trì, không thể nhận chuyến..."
               className="w-full resize-none rounded-[12px] border border-line bg-canvas px-3.5 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-sky-400 focus:bg-surface focus:ring-2 focus:ring-sky-100 disabled:opacity-60"

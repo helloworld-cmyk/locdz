@@ -2,13 +2,8 @@
 
 import { Icon } from "@/components/ui/icon";
 
-import { useLogin, type LoginStatusKind } from "../_hooks/use-login";
-
-function statusColor(kind: LoginStatusKind) {
-  if (kind === "error") return "text-red-600";
-  if (kind === "success") return "text-green-600";
-  return "text-sky-600";
-}
+import { useLogin } from "../_hooks/use-login";
+import { statusColor } from "../_utils/status";
 
 export function LoginForm() {
   const {

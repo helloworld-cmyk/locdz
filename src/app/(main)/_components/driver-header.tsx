@@ -2,27 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
-import { useSessionStore } from "@/global-states/session-store";
 
-const navItems = [
-  { label: "Tổng quan", href: "/" },
-  { label: "Xe được giao", href: "/xe" },
-  { label: "Hồ sơ", href: "/ho-so" },
-] as const;
-
-type NavItem = { label: string; href: string; active: boolean };
-
-const ROLE_LABELS: Record<string, string> = {
-  driver: "Tài xế",
-  dispatcher: "Điều phối",
-  admin: "Quản trị",
-  customer: "Khách hàng",
-  staff: "Nhân viên",
-};
+import { useDriverHeader, type NavItem } from "../_hooks/use-driver-header";
 
 function NavLink({
   item,
@@ -76,61 +59,18 @@ function NavLink({
 }
 
 export function DriverHeader() {
-  const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const user = useSessionStore((state) => state.user);
-  const headerRef = useRef<HTMLElement>(null);
-  const nav = navItems.map((item) => ({
-    ...item,
-    active: item.href === pathname,
-  }));
-  const showUser = pathname !== "/dang-nhap";
-  const displayName = (showUser ? user?.name : null) || "Tài xế";
-  const initial = displayName.trim().charAt(0).toUpperCase() || "T";
-  const roleLabel = !showUser
-    ? "Tài xế"
-    : user?.roles.includes("driver")
-      ? "Tài xế"
-      : ROLE_LABELS[user?.roles[0] ?? ""] ?? "Tài xế";
-
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const onOutsideClick = (event: MouseEvent) => {
-      if (
-        headerRef.current &&
-        !headerRef.current.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-    const onResize = () => {
-      if (window.innerWidth > 900) setMenuOpen(false);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("click", onOutsideClick);
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("click", onOutsideClick);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [menuOpen]);
+  const {
+    scrolled,
+    menuOpen,
+    setMenuOpen,
+    loggingOut,
+    handleLogout,
+    headerRef,
+    nav,
+    displayName,
+    initial,
+    roleLabel,
+  } = useDriverHeader();
 
   return (
     <header
@@ -196,6 +136,16 @@ export function DriverHeader() {
 
           <button
             type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            aria-label="Đăng xuất khỏi thiết bị này"
+            className="hidden h-11 w-11 items-center justify-center rounded-xl border border-line bg-white text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 disabled:opacity-60 min-[901px]:inline-flex"
+          >
+            <Icon name="logout" className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white text-ink min-[901px]:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobileNav"
@@ -225,6 +175,16 @@ export function DriverHeader() {
               />
             ))}
           </nav>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-red-200 bg-red-50 text-[14.5px] font-semibold text-red-600 transition-colors hover:border-red-300 hover:bg-red-100 disabled:opacity-60"
+          >
+            <Icon name="logout" className="h-[18px] w-[18px]" />
+            {loggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+          </button>
         </div>
       ) : null}
     </header>

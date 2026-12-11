@@ -1,23 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-
 import { Icon } from "@/components/ui/icon";
-import { logoutRequest } from "@/lib/auth/session";
+import { useLogoutButton } from "@/hooks/use-logout-button";
 
 export function LogoutButton() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  async function handleLogout() {
-    setLoading(true);
-
-    await logoutRequest().catch(() => undefined);
-
-    router.replace("/dang-nhap");
-    router.refresh();
-  }
+  const { loading, handleLogout } = useLogoutButton();
 
   return (
     <button

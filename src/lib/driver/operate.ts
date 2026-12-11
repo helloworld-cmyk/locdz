@@ -141,6 +141,7 @@ export function normalizeOperateTrip(apiData: unknown): OperateTrip {
     from,
     to,
     status: statusLabel,
+    tripStatus: trip.status || "",
     vehicle: vehicleLabel,
     progress: {
       boarded,

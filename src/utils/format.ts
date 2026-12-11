@@ -62,15 +62,6 @@ export function formatLocalTime(iso: string | undefined): string {
   return localTimeFormatter.format(date);
 }
 
-export function formatTripTime(iso: string | undefined): string {
-  if (!iso) return "—";
-  try {
-    return localTimeFormatter.format(new Date(iso));
-  } catch {
-    return "—";
-  }
-}
-
 export function formatWhen(iso: string | undefined): string {
   if (!iso) return "—";
 
@@ -123,16 +114,4 @@ export function formatInspection(iso: string | null | undefined): string {
     2,
     "0"
   )}/${date.getFullYear()}`;
-}
-
-export function formatExpiryDate(isoDate: string | undefined): string {
-  if (!isoDate) return "—";
-  try {
-    const d = new Date(isoDate);
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = String(d.getFullYear()).slice(-2);
-    return `HSD ${month}/${year}`;
-  } catch {
-    return "—";
-  }
 }

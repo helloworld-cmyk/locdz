@@ -137,6 +137,36 @@ export function mapTripStatus(
   }
 }
 
+/* Suy ra trạng thái phân công hiển thị từ trạng thái chuyến + phân công. */
+export function assignmentFromStatus(trip: Trip): string {
+  if (trip.driverTripStatus === "IN_PROGRESS" || trip.status === "dang-chay") {
+    return "IN_PROGRESS";
+  }
+
+  if (trip.driverTripStatus === "COMPLETED" || trip.status === "hoan-thanh") {
+    return "COMPLETED";
+  }
+
+  if (trip.driverTripStatus === "CANCELLED" || trip.status === "da-huy") {
+    return "REJECTED";
+  }
+
+  if (trip.assignmentStatus) return trip.assignmentStatus;
+
+  switch (trip.status) {
+    case "chua-nhan":
+      return "ASSIGNED";
+    case "da-nhan":
+      return "ACCEPTED";
+    case "chuan-bi":
+      return "PREPARING";
+    case "co-mat":
+      return "ARRIVED";
+    default:
+      return "";
+  }
+}
+
 export function scheduleTripToTrip(trip: ScheduleTrip): Trip {
   const [from, to] = splitRouteName(
     trip.routeName || trip.routeCode || trip.tripCode

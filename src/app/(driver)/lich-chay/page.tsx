@@ -1,9 +1,7 @@
 'use client'
 
-import { Operations } from "./_component/operations";
 import { ScheduleBoard } from "./_component/schedule-board";
 import { useSchedule } from "./_hooks/use-schedule";
-import { toDateKey } from "../_utils/schedule";
 
 export default function DriverOverviewPage() {
   const {
@@ -26,15 +24,7 @@ export default function DriverOverviewPage() {
       rejectTrip,
       setAssignmentStatus,
       setTripStatus,
-      trips,
     } = useSchedule();
-
-  const tripForSelectedDay = selectedDay.dateKey
-    ? trips.find((t) => {
-        const d = new Date(t.departureAt);
-        return !isNaN(d.getTime()) && toDateKey(d) === selectedDay.dateKey;
-      })
-    : undefined;
 
   return (
     <main id="main">
@@ -74,7 +64,6 @@ export default function DriverOverviewPage() {
             setAssignmentStatus = {setAssignmentStatus}
             setTripStatus = {setTripStatus}
           />
-          <Operations trip={tripForSelectedDay} />
         </div>
       </section>
     </main>
