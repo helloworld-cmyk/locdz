@@ -42,13 +42,13 @@ export function RoutePanel({
             {index < stops.length - 1 ? (
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 left-[10px] top-[18px] w-0.5 bg-[repeating-linear-gradient(to_bottom,#d8e6f2_0,#d8e6f2_4px,transparent_4px,transparent_8px)]"
+                className="absolute -bottom-1.5 left-[10px] top-[18px] w-0.5 bg-[repeating-linear-gradient(to_bottom,#d8e6f2_0,#d8e6f2_4px,transparent_4px,transparent_8px)]"
               />
             ) : null}
 
             <span
               aria-hidden="true"
-              className={`relative z-[1] mt-1.5 h-3 w-3 rounded-full ${DOT[stop.state]}`}
+              className={`relative z-[1] mt-1.5 h-3 w-3 justify-self-center rounded-full ${DOT[stop.state]}`}
             />
 
             <div className="min-w-0">
